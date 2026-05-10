@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>茶葉蛋漲價追蹤網</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .intro {
+            font-size: 1.1em;
+            color: #666;
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 40px;
+        }
+
+        .search-section {
+            background: #f8f9fa;
+            padding: 24px 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: flex-end;
+        }
+
+        @media (max-width: 768px) {
+            .form-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        input[type="date"],
+        input[type="text"],
+        input[type="number"],
+        input[type="search"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input[type="date"]:focus,
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="search"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .table-section {
+            margin-top: 40px;
+        }
+
+        .table-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* 表格條紋背景 (Zebra Striping) */
+        tbody tr:nth-child(odd) {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: white;
+        }
+
+        tbody tr:hover {
+            background-color: #f0f2ff;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-card p {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            color: #667eea;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 標題與引言 -->
+        <header>
+            <h1>🥚 茶葉蛋漲價追蹤網</h1>
+            <p class="intro">從 5 元到 13 元，茶葉蛋記錄了台灣 20 年來的通膨軌跡。</p>
+        </header>
+
+        <!-- 訊息提示 -->
+        <div class="success-message" id="successMsg"></div>
+        <div class="error-message" id="errorMsg"></div>
+
+        <!-- 輸入表單區域 -->
+        <section class="form-section">
+            <h2>📝 新增物價記錄</h2>
+            <form id="priceForm">
+                <div class="form-group">
+                    <div>
+                        <label for="date">日期</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div>
+                        <label for="itemName">商品名稱</label>
+                        <input type="text" id="itemName" placeholder="例：茶葉蛋" required>
+                    </div>
+                    <div>
+                        <label for="price">價格 (元)</label>
+                        <input type="number" id="price" placeholder="例：10" min="0" required>
+                    </div>
+                    <button type="submit">新增記錄</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="search-section">
+            <h2>🔎 簡易查詢</h2>
+            <form id="searchForm">
+                <div class="form-group" style="grid-template-columns: 1fr auto; align-items: end; margin-bottom: 0;">
+                    <div>
+                        <label for="searchInput">關鍵字</label>
+                        <input type="search" id="searchInput" placeholder="輸入日期、商品名稱或價格，例如：茶葉蛋 / 13 / 2022">
+                    </div>
+                    <button type="submit">搜尋</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 統計資訊 -->
+        <div class="stats">
+            <div class="stat-card">
+                <p>總記錄數</p>
+                <div class="stat-value" id="totalCount">0</div>
+            </div>
+            <div class="stat-card">
+                <p>平均價格</p>
+                <div class="stat-value" id="avgPrice">$0</div>
+            </div>
+        </div>
+
+        <!-- 表格顯示區域 -->
+        <section class="table-section">
+            <h2>📊 物價紀錄列表</h2>
+            <div id="tableContainer"></div>
+        </section>
+    </div>
+
+    <script>
+        const API_BASE = '/api/prices';
+        const form = document.getElementById('priceForm');
+        const searchForm = document.getElementById('searchForm');
+        const dateInput = document.getElementById('date');
+        const itemNameInput = document.getElementById('itemName');
+        const priceInput = document.getElementById('price');
+        const searchInput = document.getElementById('searchInput');
+        const tableContainer = document.getElementById('tableContainer');
+        const successMsg = document.getElementById('successMsg');
+        const errorMsg = document.getElementById('errorMsg');
+        const totalCountEl = document.getElementById('totalCount');
+        const avgPriceEl = document.getElementById('avgPrice');
+
+        // 設定日期輸入框的預設值為今天
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+
+        // 頁面載入時抓取資料
+        document.addEventListener('DOMContentLoaded', () => fetchPrices(''));
+
+        /**
+         * 從後端抓取所有物價紀錄
+         */
+        async function fetchPrices(keyword = '') {
+            try {
+                tableContainer.innerHTML = '<div class="loading"><span class="loader"></span>載入中...</div>';
+
+                const url = keyword ? `${API_BASE}?q=${encodeURIComponent(keyword)}` : API_BASE;
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error('無法抓取資料');
+                }
+                
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    displayTable(result.data);
+                    updateStats(result.data);
+                } else {
+                    showError('資料格式錯誤');
+                }
+            } catch (error) {
+                console.error('抓取資料錯誤：', error);
+                showError('無法載入物價紀錄：' + error.message);
+                tableContainer.innerHTML = '<div class="empty-message">無法載入資料</div>';
+            }
+        }
+
+        searchForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await fetchPrices(searchInput.value.trim());
+        });
+
+        searchInput.addEventListener('input', async () => {
+            if (searchInput.value.trim() === '') {
+                await fetchPrices('');
+            }
+        });
+
+        /**
+         * 顯示物價紀錄表格
+         */
+        function displayTable(data) {
+            if (!data || data.length === 0) {
+                tableContainer.innerHTML = '<div class="empty-message">目前尚無物價紀錄</div>';
+                return;
+            }
+
+            let html = `
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>商品名稱</th>
+                                <th>價格 (元)</th>
+                                <th>記錄 ID</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            data.forEach(item => {
+                html += `
+                    <tr>
+                        <td>${item.date}</td>
+                        <td>${escapeHtml(item.name)}</td>
+                        <td style="font-weight: bold; color: #667eea;">$${item.price}</td>
+                        <td>#${item.id}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            tableContainer.innerHTML = html;
+        }
+
+        /**
+         * 更新統計資訊
+         */
+        function updateStats(data) {
+            const count = data.length;
+            totalCountEl.textContent = count;
+
+            if (count > 0) {
+                const totalPrice = data.reduce((sum, item) => sum + item.price, 0);
+                const avgPrice = Math.round(totalPrice / count);
+                avgPriceEl.textContent = `$${avgPrice}`;
+            } else {
+                avgPriceEl.textContent = '$0';
+            }
+        }
+
+        /**
+         * 表單送出 - 新增物價紀錄
+         */
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const date = dateInput.value;
+            const name = itemNameInput.value.trim();
+            const price = parseFloat(priceInput.value);
+
+            if (!date || !name || isNaN(price) || price < 0) {
+                showError('請填入正確的資料');
+                return;
+            }
+
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        date,
+                        name,
+                        price
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    showSuccess('物價記錄已新增成功！');
+                    form.reset();
+                    dateInput.value = today;
+                    searchInput.value = '';
+                    
+                    // 重新整理列表
+                    await fetchPrices('');
+                } else {
+                    showError(result.error || '新增失敗');
+                }
+            } catch (error) {
+                console.error('新增錯誤：', error);
+                showError('新增失敗：' + error.message);
+            }
+        });
+
+        /**
+         * 顯示成功訊息
+         */
+        function showSuccess(message) {
+            successMsg.textContent = message;
+            successMsg.classList.add('show');
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        /**
+         * 顯示錯誤訊息
+         */
+        function showError(message) {
+            errorMsg.textContent = message;
+            errorMsg.classList.add('show');
+            setTimeout(() => {
+                errorMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        /**
+         * 防止 XSS - 轉義 HTML 特殊字元
+         */
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>
